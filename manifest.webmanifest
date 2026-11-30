@@ -1,0 +1,9 @@
+{
+  "name": "そよかぜToDo",
+  "short_name": "そよかぜToDo",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1c1f1e",
+  "theme_color": "#1c1f1e",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
