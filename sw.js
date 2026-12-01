@@ -4,7 +4,8 @@
   - ページ（index.html）は保存したものをすぐ返し、裏で最新を取ってきて次回の起動に使う
   - Firebase との通信（別ドメイン）とログイン処理（/__/）には一切触らない
 */
-const CACHE = 'soyokaze-todo-v1';
+// 中身の作りを変えたら番号を上げる（古い保存分は activate で消える）
+const CACHE = 'soyokaze-todo-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
@@ -14,11 +15,16 @@ self.addEventListener('activate', (e) => {
   })());
 });
 
+// 更新で消えた古いファイルを頼むと、Hosting は index.html（HTML）を 200 で返してくる。
+// それを JS として保存すると、ずっと画面が真っ白になるので、HTML が返ってきたら「見つからない」扱いにする
+const isHtml = (res) => (res.headers.get('content-type') || '').includes('text/html');
+
 async function cacheFirst(req) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(req);
-  if (hit) return hit;
+  if (hit && !isHtml(hit)) return hit;
   const res = await fetch(req);
+  if (isHtml(res)) return new Response('', { status: 404, statusText: 'Not Found' });
   if (res.ok) cache.put(req, res.clone());
   return res;
 }
